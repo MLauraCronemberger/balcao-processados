@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.gestaoprocessados.mapper.AuditoriaMapper">
+
+    <select id="listarProdutosFilial" resultType="org.example.gestaoprocessados.model.ProdutoResponse">
+        SELECT
+        p.id AS "idProduto",
+        p.descricao_produto AS "nomeProduto",
+        p.codigo_barras AS "codigoBarras",
+        p.id_produto_erp AS "codigoProduto",
+        me.quantidade_meta AS "quantidadeIdeal",
+        pf.quantidade_maxima_pedido AS "quantidadeMaximaPedido",
+        p.unidade_producao AS "unidadeProducao",
+        CASE
+        WHEN ri.id IS NOT NULL THEN 'AUDITADO'
+        ELSE 'PENDENTE'
+        END AS "statusProduto",
+        ri.quantidade_solicitada as "quantidadeSolicitada",
+        ri.data_registro as "dataPedido"
+        FROM balcao_processados.produto p
+        LEFT JOIN balcao_processados.rodada_item ri
+        ON p.id = ri.id_produto
+        LEFT JOIN balcao_processados.meta_exposicao me
+        ON p.id = me.id_produto
+        LEFT JOIN balcao_processados.produto_filial pf
+        ON p.id = pf.id_produto
+        LEFT JOIN balcao_processados.rodada r
+        ON ri.id_rodada = r.id
+        AND r.id_filial = pf.id_filial
+        AND r.status = 'ABERTA'
+        WHERE pf.ativo = TRUE
+        AND pf.id_filial = #{idFilial};
+    </select>
+
+
+</mapper>
